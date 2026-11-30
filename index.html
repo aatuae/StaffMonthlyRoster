@@ -1406,7 +1406,7 @@
       width: 100%;
       gap: 6px;
     }
-    .live-sync-pill, .btn-live-refresh, .file-label, .btn-desktop-app, .btn-print, select.sheet-select {
+    .live-sync-pill, .btn-live-refresh, .file-label, .btn-print, select.sheet-select {
       font-size: 11px;
       padding: 6px 9px;
     }
@@ -1685,26 +1685,6 @@
     margin-top: 2px;
   }
 
-  /* Add to Desktop / Home Screen Button */
-  .btn-desktop-app {
-    background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
-    color: #ffffff;
-    border: 1px solid rgba(196, 181, 253, 0.35);
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
-    transition: transform 0.12s ease, background 0.15s ease;
-  }
-  .btn-desktop-app:hover {
-    background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%);
-  }
-
   /* Search Autocomplete Dropdown */
   .search-input-wrap {
     position: relative;
@@ -1815,104 +1795,9 @@
   }
 
   /* Add to Desktop / PWA Modal */
-  .app-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.65);
-    z-index: 10000;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    backdrop-filter: blur(2px);
-  }
-  .app-modal-card {
-    background: #ffffff;
-    border-radius: 16px;
-    max-width: 500px;
-    width: 100%;
-    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
-    border: 1px solid #cbd5e1;
-    overflow: hidden;
-    animation: popIn 0.16s ease-out;
-  }
-  .app-modal-head {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    color: #ffffff;
-    padding: 15px 18px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .app-modal-head h3 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 800;
-  }
-  .app-modal-body {
-    padding: 18px;
-    font-size: 13px;
-    color: #334155;
-    line-height: 1.55;
-  }
-  .app-action-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .btn-app-primary {
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-    color: #ffffff;
-    border: none;
-    padding: 12px 14px;
-    border-radius: 10px;
-    font-size: 13.5px;
-    font-weight: 800;
-    cursor: pointer;
-    text-align: left;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .btn-app-primary:hover {
-    background: #1d4ed8;
-  }
-  .btn-app-secondary {
-    background: #f1f5f9;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-    padding: 11px 14px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: left;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .btn-app-secondary:hover {
-    background: #e2e8f0;
-  }
-  .install-steps-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 11px 13px;
-    margin-top: 12px;
-    font-size: 12px;
-  }
-  .install-steps-box strong {
-    color: #0f172a;
-  }
   body.no-staff #myCalendarViewSection { display: none !important; }
   #noStaffHint { background: #fff; border: 1px dashed #94a3b8; border-radius: 12px; padding: 18px; text-align: center; font-weight: 700; color: #334155; }
-  .btn-mobile-install {
-    display: none; width: 100%; margin: 0 0 12px; padding: 13px;
-    background: linear-gradient(135deg, #10b981, #059669); color: #fff;
-    border: none; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer;
-  }
+
   .install-guide-backdrop {
     position: fixed; inset: 0; z-index: 100000; background: rgba(15,23,42,.75);
     display: flex; align-items: flex-end; justify-content: center; padding: 12px;
@@ -3069,12 +2954,10 @@
       </div>
       <select id="liveFileSelect" class="sheet-select" style="display:none;" title="Available Monthly Rosters in Google Drive"></select>
       <button type="button" class="btn-live-refresh" id="btnRefreshLiveRoster" title="Force download the latest roster from Google Drive now">🔄 Sync Live</button>
-      <button type="button" class="btn-desktop-app" id="btnAddToDesktop" title="Save this page to your Desktop / Home Screen as an App">📲 Add to Desktop / App</button>
     </div>
   </div>
 
   <div class="container">
-    <button type="button" class="btn-mobile-install" id="btnMobileInstall">📲 Install App (Mobile Home Screen)</button>
     <!-- Staff Search Box -->
     <div class="search-card">
       <div class="search-row">
@@ -3117,7 +3000,8 @@
             <div class="p-badge"><span>ROLE / AREA:</span><strong id="profRole">EO • EO CMT</strong></div>
             <div class="p-badge p-badge-roster" id="profRosterType">✅ 3x3 ROSTER (SWAP ELIGIBLE)</div>
             <button type="button" id="btnForceSwapMode" style="display:none; background:#2563eb; color:#fff; border:1px solid #93c5fd; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🔓 Enable 3x3/4x4 Swap</button>
-            <button type="button" id="btnQuickHomeApp" style="background:linear-gradient(135deg,#10b981 0%,#059669 100%); color:#fff; border:1px solid #6ee7b7; padding:5px 11px; border-radius:7px; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 2px 8px rgba(16,185,129,0.35);">📲 Add My Roster to Home Screen</button>
+            <button type="button" id="btnOfflineRoster" style="background:linear-gradient(135deg,#10b981 0%,#059669 100%); color:#fff; border:1px solid #6ee7b7; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer;">⬇️ Download My Roster (Offline)</button>
+            <button type="button" id="btnAddToHome" style="background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%); color:#fff; border:1px solid #93c5fd; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer;">📲 Add to Home Screen</button>
           </div>
         </div>
       </div>
@@ -3504,9 +3388,22 @@
     }
   }
 
+  // Months the user moved to by hand (null = following the current month)
+  function captureBrowsedMonths() {
+    if (staffRecords.length === 0) return null;
+    const moved = function(y, m) { return (y !== baseRosterYear || m !== baseRosterMonth) ? [y, m] : null; };
+    return { cal: moved(currentYear, currentMonth), dir: moved(dirCurrentYear, dirCurrentMonth) };
+  }
+
+  function restoreBrowsedMonths(view) {
+    if (!view) return;
+    if (view.cal) { currentYear = view.cal[0]; currentMonth = view.cal[1]; }
+    if (view.dir) { dirCurrentYear = view.dir[0]; dirCurrentMonth = view.dir[1]; }
+  }
+
   function applyCompactCachedRosterToApp(compactObj, isFresh) {
     if (!compactObj || !Array.isArray(compactObj.staffList) || compactObj.staffList.length === 0) return false;
-    staffRecords = compactObj.staffList;
+    staffRecords = compactObj.staffList.map(sanitizeStaffRecord);
 
     if (compactObj.sheetName) {
       updateHeaderSectionDisplay(compactObj.sheetName);
@@ -3525,6 +3422,7 @@
       });
     });
 
+    const viewBefore = captureBrowsedMonths();
     const dubaiYm = getDubaiCurrentYearMonth();
     baseRosterYear = dubaiYm.year;
     baseRosterMonth = dubaiYm.month0;
@@ -3532,6 +3430,8 @@
     currentMonth = baseRosterMonth;
     dirCurrentYear = baseRosterYear;
     dirCurrentMonth = baseRosterMonth;
+
+    restoreBrowsedMonths(viewBefore);
 
     const countEligible = staffRecords.filter(isSwapEligibleStaff).length;
     const activeLabel = MONTH_SHORT[dubaiYm.month0] + ' ' + dubaiYm.year;
@@ -4059,7 +3959,16 @@
    * - Once saved, every 6 hours (or when month rolls over to Jan), ONLY fetches the active month
    *   (e.g. January2027.xlsx) and updates the archive without re-downloading old months!
    */
-  async function loadLiveRosterFromDrive(requestedFileName, isSilentBackgroundCheck, forceRefresh) {
+  let rosterSyncInFlight = null;
+  function loadLiveRosterFromDrive(requestedFileName, isSilentBackgroundCheck, forceRefresh) {
+    if (!rosterSyncInFlight) {
+      rosterSyncInFlight = runLiveRosterSync(requestedFileName, isSilentBackgroundCheck, forceRefresh)
+        .finally(function() { rosterSyncInFlight = null; });
+    }
+    return rosterSyncInFlight;
+  }
+
+  async function runLiveRosterSync(requestedFileName, isSilentBackgroundCheck, forceRefresh) {
     const dubaiYm = getDubaiCurrentYearMonth();
     const expectedCurFile = MONTH_NAMES[dubaiYm.month0] + dubaiYm.year + '.xlsx';
 
@@ -4188,6 +4097,8 @@
           setLiveSyncBadgeState('error', 'Live Offline (Click Sync Live)');
         }
         hideLiveProgressBar();
+      } else {
+        showOfflineBadge();
       }
       return false;
     } finally {
@@ -4198,6 +4109,22 @@
   document.getElementById('btnRefreshLiveRoster').addEventListener('click', function() {
     loadLiveRosterFromDrive('', false, true);
   });
+
+  // Excel text is shown through innerHTML in many places, so markup characters are stripped at the source
+  function cleanCellText(value) { return String(value == null ? '' : value).replace(/[<>"`]/g, ''); }
+
+  function sanitizeStaffRecord(st) {
+    ['empId', 'name', 'title', 'teamId', 'shiftSeq', 'sheetName', 'sectionTitle'].forEach(function(k) {
+      if (typeof st[k] === 'string') st[k] = cleanCellText(st[k]);
+    });
+    Object.keys(st.scheduleByIsoDate || {}).forEach(function(iso) {
+      const d = st.scheduleByIsoDate[iso];
+      if (!d) return;
+      if (typeof d.label === 'string') d.label = cleanCellText(d.label);
+      if (typeof d.time === 'string') d.time = cleanCellText(d.time);
+    });
+    return st;
+  }
 
   function formatDisplayName(rawName) {
     if (!rawName) return '';
@@ -5553,74 +5480,12 @@
   // =========================================================================
   // DEMO SAMPLE DATA (FALLBACK IF LIVE DRIVE & OFFLINE CACHE UNAVAILABLE)
   // =========================================================================
-  function loadSampleDemoData() {
-    const cycle3x3 = [
-      { category: 'MORNING', label: 'Morning Duty', time: '05:00-17:00', isOT: false },
-      { category: 'NIGHT',   label: 'Night Duty',   time: '17:00-05:00', isOT: false },
-      { category: 'NIGHT',   label: 'Night Duty',   time: '17:00-05:00', isOT: false },
-      { category: 'OFF',     label: 'OFF',          time: '',            isOT: false },
-      { category: 'OFF',     label: 'OFF',          time: '',            isOT: false },
-      { category: 'OFF',     label: 'OFF',          time: '',            isOT: false }
-    ];
-
-    const cycle3x3_9to9 = [
-      { category: 'MORNING', label: 'Morning Duty', time: '09:00-21:00', isOT: false },
-      { category: 'NIGHT',   label: 'Night Duty',   time: '21:00-09:00', isOT: false },
-      { category: 'NIGHT',   label: 'Night Duty',   time: '21:00-09:00', isOT: false },
-      { category: 'OFF',     label: 'OFF',          time: '',            isOT: false },
-      { category: 'OFF',     label: 'OFF',          time: '',            isOT: false },
-      { category: 'OFF',     label: 'OFF',          time: '',            isOT: false }
-    ];
-
-    const sampleStaff = [
-      { empId: '497038', name: 'ADEEL ASGHAR',       title: '0493.EQUIPMENT OPERATOR', teamId: 'EO CMT',          shiftSeq: 'SHIFT-2', type: '3x3',      patternOffset: 0, rotDays: [6] },
-      { empId: '447581', name: 'MUHAMMAD WAJID',     title: '0493.EQUIPMENT OPERATOR', teamId: 'EO CMT E & F',    shiftSeq: 'SHIFT-1', type: '3x3',      patternOffset: 2, rotDays: [] },
-      { empId: '473915', name: 'ZAHID MEHMOOD',      title: '0493.EQUIPMENT OPERATOR', teamId: 'EO CMT',          shiftSeq: 'SHIFT-4', type: '3x3',      patternOffset: 3, rotDays: [] },
-      { empId: '624051', name: 'FOJLE RABBI',        title: '0493.EQUIPMENT OPERATOR', teamId: 'EO AREA 1 PK 15', shiftSeq: 'SHIFT-1', type: '3x3',      patternOffset: 3, rotDays: [] },
-      { empId: '457870', name: 'RAHUL RAJAKRISHNAN', title: '6032.TEAM LEADER',        teamId: 'PM DEP EK',       shiftSeq: 'SHIFT-4', type: '3x3',      patternOffset: 3, rotDays: [] },
-      { empId: '402943', name: 'LATIF REHMAN',       title: '6032.TEAM LEADER',        teamId: 'TL CMT',          shiftSeq: 'SHIFT-2', type: '3x3',      patternOffset: 0, rotDays: [] },
-      { empId: '270992', name: 'MOHAMMED HASSAN',    title: '0493.EQUIPMENT OPERATOR', teamId: 'ULD DOLLY',       shiftSeq: 'CU170',   type: '3x3_9TO9', patternOffset: 4, rotDays: [] }
-    ];
-
-    staffRecords = sampleStaff.map(function(st) {
-      const sched = {};
-      const baseCycle = st.type === '3x3_9TO9' ? cycle3x3_9to9 : cycle3x3;
-      const cLen = baseCycle.length;
-      for (let d = 1; d <= 30; d++) {
-        const iso = toIsoDate(2026, 10, d);
-        const base = Object.assign({}, baseCycle[(d - 1 + st.patternOffset) % cLen]);
-        if (st.rotDays.indexOf(d) !== -1) {
-          base.category = 'MORNING';
-          base.label = 'Morning Duty';
-          base.time = '05:00-17:00';
-          base.isOT = true;
-        }
-        sched[iso] = base;
-      }
-      return {
-        empId: st.empId,
-        name: st.name,
-        title: st.title,
-        teamId: st.teamId,
-        sheetName: 'Sample',
-        sectionTitle: 'Cargo Handling EK',
-        shiftSeq: st.shiftSeq,
-        scheduleByIsoDate: sched,
-        cyclePattern: detectRegularCyclePattern(sched)
-      };
-    });
-
-    loadedRosterMonthsMap = { '2026-10': true };
-    sheetSectionMap['Sample'] = 'Cargo Handling EK';
-    updateHeaderSectionDisplay('Sample');
-    baseRosterYear = 2026;
-    baseRosterMonth = 10;
-    currentYear = 2026;
-    currentMonth = 10;
-    dirCurrentYear = 2026;
-    dirCurrentMonth = 10;
-    renderSampleChips();
-    autoSelectStaff();
+  function showRosterUnavailable() {
+    const msg = '⚠️ Roster could not be loaded. Connect to mobile data or Wi-Fi, then tap 🔄 Sync Live.';
+    document.getElementById('rosterStatusText').innerText = msg;
+    const hint = document.getElementById('noStaffHint');
+    if (hint) { hint.textContent = msg; hint.style.display = 'block'; }
+    setLiveSyncBadgeState('error', 'No roster (Tap Sync Live)');
   }
 
   function renderSampleChips() {
@@ -6769,7 +6634,7 @@
       }
 
       if (matches.length === 0) {
-        jumpDd.innerHTML = '<div class="dd-header-info">❌ No staff found in this sheet matching "' + rawQ + '"</div>';
+        jumpDd.innerHTML = '<div class="dd-header-info">❌ No staff found in this sheet matching "' + escapeHtml(rawQ) + '"</div>';
         jumpDd.style.display = 'block';
         return;
       }
@@ -7136,6 +7001,7 @@
     const orderedKeys = [];
     const allMonthSet = {};
 
+    const viewBefore = captureBrowsedMonths();
     loadedRosterMonthsMap = {};
     loadedWorkbooksList.forEach(function(wbEntry) {
       const res = sheetName === ALL_SHEETS
@@ -7197,7 +7063,7 @@
     });
 
     if (parsed.length > 0) {
-      staffRecords = parsed;
+      staffRecords = parsed.map(sanitizeStaffRecord);
 
       // Default calendar view to Current Real Month (Dubai Time) if available, else latest loaded month
       const dubaiYm = getDubaiCurrentYearMonth();
@@ -7216,6 +7082,7 @@
       currentMonth = baseRosterMonth;
       dirCurrentYear = baseRosterYear;
       dirCurrentMonth = baseRosterMonth;
+      restoreBrowsedMonths(viewBefore);
 
       const countEligible = staffRecords.filter(isSwapEligibleStaff).length;
       const loadedMonthsLabels = monthKeys.map(function(mk) {
@@ -7370,7 +7237,7 @@
     }
 
     if (parsed.length > 0) {
-      staffRecords = parsed;
+      staffRecords = parsed.map(sanitizeStaffRecord);
       if (dateCols.length > 0) {
         baseRosterYear = dateCols[0].dateObj.year;
         baseRosterMonth = dateCols[0].dateObj.month0;
@@ -7435,6 +7302,8 @@
   // Open the user's own saved roster; otherwise show the search box + staff list
   function autoSelectStaff(fallbackId) {
     if (switchingSheet) return;
+    const hint = document.getElementById('noStaffHint');
+    if (hint) hint.style.display = 'none';
     const id = sheetBrowseMode ? '' : String((activeStaff && activeStaff.empId) || getRequestedStaffFromUrl() || fallbackId || '');
     if (id && staffRecords.some(function(s) { return String(s.empId) === id; })) {
       selectStaffById(id, true);
@@ -7488,6 +7357,7 @@
         window.history.replaceState(null, '', urlObj.toString());
       }
     } catch (e) {}
+
     updateDynamicPwaManifestForStaff(found);
 
     found = switchToStaffSheet(found);
@@ -8618,7 +8488,7 @@
     }
 
     if (matches.length === 0) {
-      dropdownEl.innerHTML = '<div class="dd-header-info">❌ No staff found matching "' + queryStr + '"</div>';
+      dropdownEl.innerHTML = '<div class="dd-header-info">❌ No staff found matching "' + escapeHtml(queryStr) + '"</div>';
       dropdownEl.style.display = 'block';
       return;
     }
@@ -8701,9 +8571,137 @@
   });
 
   // =========================================================================
-  // ADD TO DESKTOP / APP INSTALLATION & PERSONAL HOME SCREEN SHORTCUT
+  // OFFLINE ROSTER FILE (own roster only; readable without internet or JavaScript)
   // =========================================================================
   const LAST_SAVED_STAFF_KEY = 'cmt_my_staff_id_v21';
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function(c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // Snapshot of the app's own calendar screen for one month, without the controls that need the live app
+  function snapshotCalendarMonth(index, total, currentIndex) {
+    renderCalendar();
+    const view = document.getElementById('myCalendarViewSection').cloneNode(true);
+    view.removeAttribute('style');
+    view.querySelectorAll('#swapResultsPanel, #swapHintBar, #todayTomorrowBar, #btnForceSwapMode, #btnOfflineRoster, #btnAddToHome, .cell-swap-btn')
+      .forEach(function(el) { el.remove(); });
+    let day = 0;
+    view.querySelectorAll('.cal-cell').forEach(function(cell) {
+      cell.classList.remove('today-cell', 'swappable-cell', 'swap-selected-cell');
+      if (!cell.classList.contains('empty')) cell.setAttribute('data-d', toIsoDate(currentYear, currentMonth, ++day));
+    });
+    // Month buttons become labels, so they work inside the file without any app code
+    const toLabel = function(id, target) {
+      const btn = view.querySelector('#' + id);
+      const label = document.createElement('label');
+      label.className = btn.className;
+      label.textContent = btn.textContent;
+      if (target >= 0 && target < total) label.htmlFor = 'om' + target;
+      else label.style.opacity = '0.35';
+      btn.replaceWith(label);
+    };
+    toLabel('btnPrevMonth', index - 1);
+    toLabel('btnNextMonth', index + 1);
+    toLabel('btnRosterMonth', currentIndex);
+    const bar = document.createElement('div');
+    bar.className = 'tt-bar';
+    const main = view.querySelector('.profile-main');
+    main.parentNode.insertBefore(bar, main.nextSibling);
+    return '<div class="om om' + index + '">' + view.innerHTML + '</div>';
+  }
+
+  function buildOfflineRosterHtml(staff) {
+    const schedule = staff.scheduleByIsoDate || {};
+    const dated = Object.keys(schedule).sort().filter(function(iso) { return schedule[iso] && schedule[iso].category !== 'EMPTY'; });
+    const keys = Array.from(new Set(dated.map(function(iso) { return iso.slice(0, 7); })));
+    if (!keys.length) return '';
+
+    const ym = getDubaiCurrentYearMonth();
+    const nowKey = ym.year + '-' + String(ym.month0 + 1).padStart(2, '0');
+    const currentIndex = keys.indexOf(nowKey) >= 0 ? keys.indexOf(nowKey) : keys.length - 1;
+
+    const before = [currentYear, currentMonth];
+    const days = {};
+    let panels = '';
+    try {
+      keys.forEach(function(key, i) {
+        currentYear = parseInt(key.slice(0, 4), 10);
+        currentMonth = parseInt(key.slice(5), 10) - 1;
+        panels += snapshotCalendarMonth(i, keys.length, currentIndex);
+      });
+      dated.forEach(function(iso) {
+        [iso, addDaysIso(iso, 1)].forEach(function(d) { days[d] = describeDutyForBar(d); });
+      });
+    } finally {
+      currentYear = before[0];
+      currentMonth = before[1];
+      renderCalendar();
+    }
+
+    let liveUrl = '';
+    if (window.location.protocol.startsWith('http')) {
+      liveUrl = window.location.href.split('#')[0].split('?')[0] + '?open=' + encodeURIComponent(staff.empId);
+    }
+    const synced = (getArchiveMeta() || {}).lastSyncedAt || Date.now();
+    const updatedTxt = new Date(synced).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+    // Same header as the app; the status pill shows how fresh this roster is
+    const header = document.getElementById('liveSyncBadge').closest('.upload-controls').parentElement.cloneNode(true);
+    header.querySelector('.upload-controls').innerHTML =
+      '<a class="live-sync-pill live"' + (liveUrl ? ' id="live" href="' + escapeHtml(liveUrl) + '"' : '') + '>' +
+      '<span class="live-dot"></span><span>Updated ' + escapeHtml(updatedTxt) + '</span></a>';
+
+    const appCss = Array.from(document.querySelectorAll('style')).map(function(el) { return el.textContent; }).join('\n')
+      .replace(/\.month-nav button/g, '.month-nav :is(button, label)');
+    const fileCss = '.om,.om-pick{display:none}.month-nav label{cursor:pointer;user-select:none}a.live-sync-pill{text-decoration:none}' +
+      keys.map(function(k, i) { return '#om' + i + ':checked~.container .om' + i + '{display:block}'; }).join('');
+    const radios = keys.map(function(k, i) {
+      return '<input type="radio" class="om-pick" name="om" id="om' + i + '"' + (i === currentIndex ? ' checked' : '') + '>';
+    }).join('');
+
+    // Marks today and fills Today / Tomorrow; with internet it moves on to the live app (latest roster)
+    const script = '<script>(function(){' +
+      'var D=' + JSON.stringify(days).replace(/</g, '\\u003c') + ',K=' + JSON.stringify(keys) + ';' +
+      'var f=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dubai"});var now=Date.now(),t=f.format(now),n=f.format(now+86400000);' +
+      'var i=K.indexOf(t.slice(0,7));if(i>=0)document.getElementById("om"+i).checked=true;' +
+      'var c=document.querySelector(\'[data-d="\'+t+\'"]\');if(c)c.classList.add("today-cell");' +
+      'document.querySelectorAll(".tt-bar").forEach(function(bar){[["Today",t],["Tomorrow",n]].forEach(function(p){var d=D[p[1]];if(!d)return;' +
+      'var box=document.createElement("div");box.className="tt-box "+d.cls;' +
+      'var day=new Date(p[1]+"T00:00:00Z").toLocaleDateString("en-GB",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short"});' +
+      '[["tt-label",p[0]+" \\u2022 "+day],["tt-value",d.name],["tt-time",d.time]].forEach(function(x){if(!x[1])return;' +
+      'var s=document.createElement("span");s.className=x[0];s.textContent=x[1];box.appendChild(s);});bar.appendChild(box);});});' +
+      'var a=document.getElementById("live");if(!a||!window.fetch)return;' +
+      'function go(){if(!navigator.onLine)return;fetch(new URL("manifest.json?t="+Date.now(),a.href).href,{mode:"no-cors",cache:"no-store"})' +
+      '.then(function(){location.replace(a.href);}).catch(function(){});}' +
+      'go();window.addEventListener("online",go);})();<\/script>';
+
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Roster ' + escapeHtml(staff.empId) + '</title>' +
+      '<style>' + appCss + fileCss + '</style></head><body>' + radios + header.outerHTML +
+      '<div class="container">' + panels + '</div>' + script + '</body></html>';
+  }
+
+  function downloadOfflineRoster() {
+    if (!activeStaff) { alert('Please search and select your Staff ID first.'); return; }
+    const html = buildOfflineRosterHtml(activeStaff);
+    if (!html) { alert('No roster days found for this staff member.'); return; }
+    if (!confirm('Download the roster of ' + activeStaff.name + ' (' + activeStaff.empId + ') to this device, so you can view it without internet?')) return;
+    try { localStorage.setItem(LAST_SAVED_STAFF_KEY, String(activeStaff.empId)); } catch (e) {}
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'My_Roster_' + String(activeStaff.empId).replace(/[^A-Za-z0-9]/g, '') + '.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
+    alert('✅ Saved in your Downloads folder: ' + a.download + '\n\nWithout internet it shows this saved roster. With internet it opens the latest one.');
+  }
+
+  document.getElementById('btnOfflineRoster').addEventListener('click', downloadOfflineRoster);
 
   function updateDynamicPwaManifestForStaff(staffObj) {
     // Icons and manifest are real files; only the iPhone icon title is set per staff member
@@ -8712,111 +8710,6 @@
     meta.content = (staffObj && staffObj.name)
       ? (staffObj.name.split(' ')[0] + ' Roster')
       : 'My Roster';
-  }
-
-  updateDynamicPwaManifestForStaff(null);
-
-  function triggerOneTapHomeScreenInstall() {
-    if (activeStaff) {
-      try { localStorage.setItem(LAST_SAVED_STAFF_KEY, String(activeStaff.empId)); } catch (e) {}
-    }
-    const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if ((window.__bip || isMobile) && window.installRosterApp) {
-      window.installRosterApp();
-      return;
-    }
-    const desktopModal = document.getElementById('desktopAppModal');
-    if (desktopModal) desktopModal.style.display = 'flex';
-  }
-
-  function bindDesktopModalEvents() {
-    const desktopModal = document.getElementById('desktopAppModal');
-    const btnQuickHome = document.getElementById('btnQuickHomeApp');
-    if (btnQuickHome) {
-      btnQuickHome.addEventListener('click', triggerOneTapHomeScreenInstall);
-    }
-    const btnAdd = document.getElementById('btnAddToDesktop');
-    if (btnAdd && desktopModal) {
-      btnAdd.addEventListener('click', function() {
-        if (activeStaff) {
-          const sumEl = document.getElementById('modalStaffSummary');
-          if (sumEl) {
-            sumEl.innerText =
-              '👤 Selected Staff: ' + activeStaff.name + ' (ID: ' + activeStaff.empId + ' • ' + (activeStaff.shiftSeq || '') + ')';
-          }
-        }
-        desktopModal.style.display = 'flex';
-      });
-    }
-
-    const btnClose = document.getElementById('btnCloseDesktopModal');
-    if (btnClose && desktopModal) {
-      btnClose.addEventListener('click', function() {
-        desktopModal.style.display = 'none';
-      });
-    }
-
-    if (desktopModal) {
-      desktopModal.addEventListener('click', function(e) {
-        if (e.target === desktopModal) {
-          desktopModal.style.display = 'none';
-        }
-      });
-    }
-
-    const btnNative = document.getElementById('btnInstallNativeApp');
-    if (btnNative) {
-      btnNative.addEventListener('click', function() {
-        if (window.installRosterApp) window.installRosterApp();
-      });
-    }
-
-    const btnOffline = document.getElementById('btnDownloadOfflineApp');
-    if (btnOffline) {
-      btnOffline.addEventListener('click', function() {
-        const targetId = activeStaff ? activeStaff.empId : '';
-        const targetName = activeStaff ? activeStaff.name.replace(/[^A-Za-z0-9]+/g, '_') : 'Staff';
-        const payload = {
-          staffRecords: staffRecords,
-          defaultStaffId: targetId,
-          baseRosterYear: baseRosterYear,
-          baseRosterMonth: baseRosterMonth
-        };
-
-        let docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        docHtml = docHtml.replace('id="desktopAppModal" style="display: flex;"', 'id="desktopAppModal"');
-        const preloadScript = '<script>window.__PRELOADED_ROSTER_APP__ = ' + JSON.stringify(payload).replace(/<\/script/gi, '<\\/script') + ';<\/script>';
-        docHtml = docHtml.replace('</head>', preloadScript + '\n</head>');
-
-        const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'Roster_App_' + targetName + '_' + targetId + '.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      });
-    }
-
-    const btnCopyLink = document.getElementById('btnCopyDirectStaffLink');
-    if (btnCopyLink) {
-      btnCopyLink.addEventListener('click', function() {
-        if (!activeStaff) { alert('Please search and select a Staff ID first.'); return; }
-        const targetId = activeStaff.empId;
-        const baseUrl = window.location.href.split('#')[0].split('?')[0];
-        const directUrl = baseUrl + '?open=' + encodeURIComponent(targetId);
-        const btn = this;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(directUrl).then(function() {
-            btn.querySelector('span:last-child').innerText = '✅ Copied!';
-            setTimeout(function() { btn.querySelector('span:last-child').innerText = '📋 Copy'; }, 2200);
-          });
-        } else {
-          prompt('Copy this link to save as a Desktop shortcut or Bookmark:', directUrl);
-        }
-      });
-    }
   }
 
   function getRequestedStaffFromUrl() {
@@ -8841,68 +8734,55 @@
     if (hasBootedRosterApp) return;
     hasBootedRosterApp = true;
 
-    bindDesktopModalEvents();
     bindFullDirectoryEvents();
     bindWorkAreaJumpSearchEvents();
     bindMultiCompareModalEvents();
     await ensureXlsxReady();
 
-    if (window.__PRELOADED_ROSTER_APP__ && Array.isArray(window.__PRELOADED_ROSTER_APP__.staffRecords) && window.__PRELOADED_ROSTER_APP__.staffRecords.length > 0) {
-      const pre = window.__PRELOADED_ROSTER_APP__;
-      staffRecords = pre.staffRecords;
-      baseRosterYear = pre.baseRosterYear || 2026;
-      baseRosterMonth = (typeof pre.baseRosterMonth === 'number') ? pre.baseRosterMonth : 10;
-      currentYear = baseRosterYear;
-      currentMonth = baseRosterMonth;
-      renderSampleChips();
-      autoSelectStaff(pre.defaultStaffId);
-      return;
-    }
+    // Armed first, so every start path keeps syncing (6-hour refresh and month rollover)
+    setInterval(autoSyncIfDue, 900000);
+    document.addEventListener('visibilitychange', function() { if (!document.hidden) autoSyncIfDue(); });
+    window.addEventListener('online', function() { loadLiveRosterFromDrive('', staffRecords.length > 0, true); });
+    window.addEventListener('offline', showOfflineBadge);
 
-    const dubaiYm = getDubaiCurrentYearMonth();
-    const expectedCurFile = MONTH_NAMES[dubaiYm.month0] + dubaiYm.year + '.xlsx';
+    // 1) Show the roster saved on this device immediately (works without internet)
     const archivedFiles = await getAllArchivedFilesFromBrowser();
     const compactCache = loadCompactParsedRosterFromLocalStorage();
-    const meta = getArchiveMeta();
-    const hasArchive = (archivedFiles.length > 0) || Boolean(compactCache);
-    const effectiveSyncedAt = (meta && meta.lastSyncedAt) || (compactCache && compactCache.savedAt) || 0;
-    const isFresh = effectiveSyncedAt > 0 && ((Date.now() - effectiveSyncedAt) < SIX_HOURS_MS);
-    const isMonthRolledOver = meta && meta.currentMonthFile && (meta.currentMonthFile.toLowerCase() !== expectedCurFile.toLowerCase());
-
-    if (hasArchive) {
-      if (archivedFiles.length > 0) {
-        applyArchivedWorkbooksToApp(archivedFiles, effectiveSyncedAt || Date.now(), isFresh && !isMonthRolledOver);
+    try {
+      if (archivedFiles.length > 0 && typeof XLSX !== 'undefined') {
+        applyArchivedWorkbooksToApp(archivedFiles, (getArchiveMeta() || {}).lastSyncedAt || Date.now(), true);
       } else if (compactCache) {
-        applyCompactCachedRosterToApp(compactCache, isFresh && !isMonthRolledOver);
+        applyCompactCachedRosterToApp(compactCache, true);
       }
-      if (isFresh && !isMonthRolledOver) {
-        return;
-      }
+    } catch (e) {
+      console.warn('Saved roster could not be opened:', e);
     }
 
-    // Either 1st time visit (no archive -> fetches Nov+Dec+Jan all_available) OR 6h/new-month refresh (fetches only active month)
-    const liveSuccess = await loadLiveRosterFromDrive('', hasArchive, false);
-
-    if (!liveSuccess && staffRecords.length === 0) {
-      document.getElementById('rosterStatusText').innerText =
-        '⚠️ Live Google Drive roster is currently unavailable (Sample Data Loaded) — Upload Excel manually or click 🔄 Sync Live:';
-      loadSampleDemoData();
+    // 2) With data / Wi-Fi, download the latest roster
+    const hasSaved = staffRecords.length > 0;
+    if (navigator.onLine === false) {
+      if (hasSaved) showOfflineBadge(); else showRosterUnavailable();
+      return;
     }
+    const liveSuccess = await loadLiveRosterFromDrive('', hasSaved, true);
+    if (!liveSuccess && staffRecords.length === 0) showRosterUnavailable();
+  }
 
-    // Re-check every 15 minutes; only syncs active month if 6 hours have passed
-    setInterval(function() {
-      const mCheck = getArchiveMeta();
-      const dNow = getDubaiCurrentYearMonth();
-      const curTarget = MONTH_NAMES[dNow.month0] + dNow.year + '.xlsx';
-      const freshNow = mCheck && mCheck.lastSyncedAt && ((Date.now() - mCheck.lastSyncedAt) < SIX_HOURS_MS);
-      const rolledOver = mCheck && mCheck.currentMonthFile && (mCheck.currentMonthFile.toLowerCase() !== curTarget.toLowerCase());
-      if (!freshNow || rolledOver) {
-        loadLiveRosterFromDrive('', true, false);
-      } else if (loadedWorkbooksList.length > 0) {
-        const remStr = formatRemainingCooldown(mCheck.lastSyncedAt);
-        setLiveSyncBadgeState('live', 'SAVED (' + MONTH_SHORT[dNow.month0] + ' ' + dNow.year + ') • Next sync in ' + remStr);
-      }
-    }, 900000);
+  function showOfflineBadge() {
+    if (staffRecords.length === 0) return;
+    const at = (getArchiveMeta() || {}).lastSyncedAt;
+    const when = at ? new Date(at).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    setLiveSyncBadgeState('error', 'OFFLINE • Saved roster' + (when ? ' (' + when + ')' : ''));
+  }
+
+  function autoSyncIfDue() {
+    if (navigator.onLine === false) return;
+    const meta = getArchiveMeta();
+    const now = getDubaiCurrentYearMonth();
+    const target = MONTH_NAMES[now.month0] + now.year + '.xlsx';
+    const fresh = meta && meta.lastSyncedAt && ((Date.now() - meta.lastSyncedAt) < SIX_HOURS_MS);
+    const rolledOver = meta && meta.currentMonthFile && meta.currentMonthFile.toLowerCase() !== target.toLowerCase();
+    if (!fresh || rolledOver) loadLiveRosterFromDrive('', staffRecords.length > 0, false);
   }
 
   if (document.readyState === 'loading') {
@@ -8915,37 +8795,6 @@
   });
 </script>
 
-  <!-- Add to Desktop / App Modal -->
-  <div class="app-modal-backdrop" id="desktopAppModal">
-    <div class="app-modal-card">
-      <div class="app-modal-head">
-        <h3>📲 Add Roster to Desktop / Mobile App</h3>
-        <button type="button" class="btn-close-swap" id="btnCloseDesktopModal">✖ Close</button>
-      </div>
-      <div class="app-modal-body">
-        <div id="modalStaffSummary" style="background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; padding:9px 12px; border-radius:9px; font-weight:700; font-size:12.5px;">
-          No staff selected
-        </div>
-        <p style="margin:10px 0 6px;">You can save this page to your Desktop or Mobile Home Screen so your roster opens directly like an app with one click:</p>
-        <div class="app-action-grid">
-          <button type="button" class="btn-app-primary" id="btnInstallNativeApp" style="display:none;">
-            <span>🚀 Install as Desktop / Phone App (1-Click)</span>
-            <span>➔</span>
-          </button>
-          <button type="button" class="btn-app-secondary" id="btnCopyDirectStaffLink">
-            <span>🔗 Copy Direct Staff Roster Link (With Auto-Open ID)</span>
-            <span>📋 Copy</span>
-          </button>
-        </div>
-        <div class="install-steps-box">
-          <div style="margin-bottom:5px;"><strong>💻 Windows / Mac Desktop (Chrome / Edge):</strong><br>
-          1) Click the browser top-right <strong>⋮ Menu → Save and share → Create shortcut / Install page as app</strong> (check "Open as window").</div>
-          <div><strong>📱 Mobile (Android / iPhone):</strong><br>
-          Open your browser menu (<strong>⋮</strong> or <strong>Share</strong>) and tap <strong>"Add to Home screen"</strong> — it will create an app icon on your home screen!</div>
-        </div>
-      </div>
-    </div>
-  </div>
 <script>
   // Service Worker Register (HTTP/HTTPS safe)
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
@@ -8960,18 +8809,12 @@
     // In-app browsers (WhatsApp / Facebook / Instagram etc.)
     const isInApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|; wv\)/i.test(ua) ||
       (isIos && !/Safari\//i.test(ua) && !isStandalone);
-    const mobileBtn = document.getElementById('btnMobileInstall');
-    const nativeBtn = document.getElementById('btnInstallNativeApp');
-
-    if (mobileBtn && (isIos || isAndroid) && !isStandalone) mobileBtn.style.display = 'block';
-    if (nativeBtn && window.__bip) nativeBtn.style.display = 'flex';
-    window.addEventListener('beforeinstallprompt', function() {
-      if (nativeBtn) nativeBtn.style.display = 'flex';
-    });
+    const homeBtn = document.getElementById('btnAddToHome');
+    // Already opened from the Home Screen icon: nothing to add
+    if (isStandalone) homeBtn.style.display = 'none';
     window.addEventListener('appinstalled', function() {
       window.__bip = null;
-      if (mobileBtn) mobileBtn.style.display = 'none';
-      if (nativeBtn) nativeBtn.style.display = 'none';
+      homeBtn.style.display = 'none';
       closeGuide();
     });
 
@@ -8983,7 +8826,10 @@
     function showGuide() {
       closeGuide();
       let title, body;
-      if (isIos) {
+      if (!isIos && !isAndroid) {
+        title = '💻 Add the App on this Computer';
+        body = '<p>In Chrome or Edge, open the <b>⋮</b> / <b>•••</b> menu and choose <b>Install app</b> or <b>Create shortcut</b>.</p>';
+      } else if (isIos) {
         title = '🍎 Install the App on iPhone';
         body = (isInApp ? '<p><b>First open this link in Safari</b> (copy the link below).</p>' : '') +
           '<ol><li>First search your <b>Staff ID</b></li>' +
@@ -9025,12 +8871,18 @@
       const evt = window.__bip;
       if (!evt) return showGuide();
       window.__bip = null;
-      if (nativeBtn) nativeBtn.style.display = 'none';
       evt.prompt();
     };
 
-    if (mobileBtn) mobileBtn.addEventListener('click', window.installRosterApp);
+    homeBtn.addEventListener('click', function() {
+      // The icon should open this staff member's own roster
+      if (activeStaff) {
+        try { localStorage.setItem(LAST_SAVED_STAFF_KEY, String(activeStaff.empId)); } catch (e) {}
+      }
+      window.installRosterApp();
+    });
   })();
+
 </script>
 
 

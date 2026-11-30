@@ -1,4 +1,5 @@
-const CACHE_NAME = 'cmt-roster-pwa-v22-22';
+const CACHE_NAME = 'cmt-roster-pwa-v22-26';
+const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,7 +12,10 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => Promise.all(
+      // One failed file must not stop the others from being saved for offline use
+      CORE_ASSETS.concat(XLSX_URL).map((url) => cache.add(url).catch(() => {}))
+    ))
   );
 });
 
@@ -28,6 +32,10 @@ self.addEventListener('fetch', (event) => {
   if (url.includes('script.google.com') || url.includes('script.googleusercontent.com')) {
     return;
   }
+  if (url === XLSX_URL) {
+    event.respondWith(caches.match(XLSX_URL).then((cached) => cached || fetch(event.request)));
+    return;
+  }
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -37,6 +45,10 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+      .catch(() => caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        // Only page loads fall back to the app (e.g. index.html?staff=ID while offline)
+        return event.request.mode === 'navigate' ? caches.match('./index.html') : Response.error();
+      }))
   );
 });
