@@ -3743,7 +3743,8 @@
   const ALL_SHEETS = '__ALL__';
   let switchingSheet = false;
 
-  function isStaffId(value) { return /^\d{4,10}$/.test(String(value || '').trim()); }
+  // Staff numbers are digits, some with a letter prefix (e.g. C12345)
+  function isStaffId(value) { return /^[A-Z]{0,3}\d{4,10}$/i.test(String(value || '').trim()); }
 
   // Sheets that hold real staff rows (shift code / legend sheets are skipped)
   function getStaffSheetNames(wb) {
@@ -3821,6 +3822,26 @@
     currentYear = view[0]; currentMonth = view[1]; dirCurrentYear = view[2]; dirCurrentMonth = view[3];
     renderFullSheetMemberDirectory();
     return staffRecords.find(function(s) { return String(s.empId) === String(staff.empId); }) || staff;
+  }
+
+  // The top search covers the full roster: leave a single-sheet view before searching
+  function showAllSheetsForSearch() {
+    const sel = document.getElementById('sheetSelect');
+    if (!sel || !sel.value || sel.value === ALL_SHEETS || !loadedWorkbooksList.length) return;
+    const view = [currentYear, currentMonth, dirCurrentYear, dirCurrentMonth];
+    const selectedId = activeStaff && String(activeStaff.empId);
+    sel.value = ALL_SHEETS;
+    resetDirectoryFilters();
+    switchingSheet = true;
+    try {
+      parseMultiMonthWorkbooks(ALL_SHEETS, currentLiveFileName || 'Live Roster');
+    } finally {
+      switchingSheet = false;
+    }
+    currentYear = view[0]; currentMonth = view[1]; dirCurrentYear = view[2]; dirCurrentMonth = view[3];
+    sheetBrowseMode = false;
+    if (selectedId) activeStaff = staffRecords.find(function(s) { return String(s.empId) === selectedId; }) || activeStaff;
+    renderFullSheetMemberDirectory();
   }
 
   function populateSheetDropdownWithSections(wb) {
@@ -7277,10 +7298,10 @@
     });
     if (found) return found;
 
-    const idPrefixMatch = clean.match(/^(\d{4,10})\b/);
+    const idPrefixMatch = clean.match(/^([A-Za-z]{0,3}\d{4,10})\b/);
     if (idPrefixMatch) {
       found = staffRecords.find(function(s) {
-        return String(s.empId).trim() === idPrefixMatch[1];
+        return String(s.empId).trim().toLowerCase() === idPrefixMatch[1].toLowerCase();
       });
       if (found) return found;
     }
@@ -8558,6 +8579,7 @@
   });
 
   staffInputEl.addEventListener('focus', function() {
+    showAllSheetsForSearch();
     this.select();
     renderStaffDropdown('');
   });
