@@ -2912,6 +2912,10 @@
     color: #0f172a !important;
   }
 
+
+  /* Staff name: full width, always one line (font size is set by fitStaffNames) */
+  .staff-fit { display: block; width: 100%; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; line-height: 1.25; }
+  .profile-card h2.staff-fit { font-weight: 800; text-align: center; }
 </style>
 </head>
 <body class="no-staff">
@@ -2990,10 +2994,10 @@
     <div id="myCalendarViewSection">
     <!-- Staff Profile Card -->
     <div class="profile-card" id="profileCard">
+      <h2 class="staff-fit" id="profName">-</h2>
       <div class="profile-main">
         <div class="avatar-circle" id="avatarInitials">-</div>
         <div class="profile-details">
-          <h2 id="profName">-</h2>
           <div class="profile-badges">
             <div class="p-badge"><span>ID:</span><strong id="profId">-</strong></div>
             <div class="p-badge"><span>SHIFT:</span><strong id="profShift">SHIFT-2</strong></div>
@@ -7490,6 +7494,31 @@
     });
   }
 
+  // Largest size that keeps each name on one line: long names get smaller, short names bigger
+  function fitStaffNames() {
+    document.querySelectorAll('.staff-fit').forEach(function(el) {
+      if (!el.clientWidth) return;
+      let size = 34;
+      el.style.fontSize = size + 'px';
+      while (size > 8 && el.scrollWidth > el.clientWidth) el.style.fontSize = (--size) + 'px';
+    });
+  }
+
+  // Runs again when a name changes, becomes visible or the screen is rotated
+  function watchStaffNames() {
+    let queued = false;
+    const schedule = function() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function() { queued = false; fitStaffNames(); });
+    };
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'checked'] });
+    window.addEventListener('resize', schedule);
+    document.addEventListener('change', schedule);
+    if (document.fonts) document.fonts.ready.then(schedule);
+    schedule();
+  }
+
   function collapseSearchCard(staffObj) {
     const card = document.querySelector('.search-card');
     if (!card || !staffObj) return;
@@ -8673,6 +8702,7 @@
       'var day=new Date(p[1]+"T00:00:00Z").toLocaleDateString("en-GB",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short"});' +
       '[["tt-label",p[0]+" \\u2022 "+day],["tt-value",d.name],["tt-time",d.time]].forEach(function(x){if(!x[1])return;' +
       'var s=document.createElement("span");s.className=x[0];s.textContent=x[1];box.appendChild(s);});bar.appendChild(box);});});' +
+      fitStaffNames.toString() + ';fitStaffNames();window.addEventListener("resize",fitStaffNames);document.addEventListener("change",fitStaffNames);' +
       'var a=document.getElementById("live");if(!a||!window.fetch)return;' +
       'function go(){if(!navigator.onLine)return;fetch(new URL("manifest.json?t="+Date.now(),a.href).href,{mode:"no-cors",cache:"no-store"})' +
       '.then(function(){location.replace(a.href);}).catch(function(){});}' +
@@ -8734,6 +8764,7 @@
     if (hasBootedRosterApp) return;
     hasBootedRosterApp = true;
 
+    watchStaffNames();
     bindFullDirectoryEvents();
     bindWorkAreaJumpSearchEvents();
     bindMultiCompareModalEvents();
