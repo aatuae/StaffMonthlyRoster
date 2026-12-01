@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cmt-roster-pwa-v22-30';
+const CACHE_NAME = 'cmt-roster-pwa-v22-32';
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const CORE_ASSETS = [
   './',

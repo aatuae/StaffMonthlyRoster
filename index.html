@@ -3004,7 +3004,7 @@
             <div class="p-badge"><span>ROLE / AREA:</span><strong id="profRole">EO • EO CMT</strong></div>
             <div class="p-badge p-badge-roster" id="profRosterType">✅ 3x3 ROSTER (SWAP ELIGIBLE)</div>
             <button type="button" id="btnForceSwapMode" style="display:none; background:#2563eb; color:#fff; border:1px solid #93c5fd; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🔓 Enable 3x3/4x4 Swap</button>
-            <button type="button" id="btnOfflineRoster" style="background:linear-gradient(135deg,#10b981 0%,#059669 100%); color:#fff; border:1px solid #6ee7b7; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer;">⬇️ Download My Roster (Offline)</button>
+            <button type="button" id="btnOfflineRoster" style="background:linear-gradient(135deg,#10b981 0%,#059669 100%); color:#fff; border:1px solid #6ee7b7; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer;">📥 Save My Roster Offline</button>
             <button type="button" id="btnAddToHome" style="background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%); color:#fff; border:1px solid #93c5fd; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer;">📲 Add to Home Screen</button>
           </div>
         </div>
@@ -5514,6 +5514,7 @@
   }
 
   function renderSampleChips() {
+    applyMonthPatterns(currentYear, currentMonth);
     const chipsBox = document.getElementById('sampleChipsBox');
     if (chipsBox) chipsBox.innerHTML = '';
     renderFullSheetMemberDirectory();
@@ -5565,6 +5566,41 @@
     };
   }
 
+  // Roster pattern (3x3 / 4x4 / 4x2) is detected separately for each month, because it can change
+  function getMonthPattern(staff, y, m0) {
+    if (!staff) return null;
+    if (staff.manualPattern) return staff.manualPattern;
+    const sched = staff.scheduleByIsoDate || {};
+    if (!staff.monthPatternCache) {
+      const byMonth = {};
+      Object.keys(sched).forEach(function(iso) {
+        const ym = iso.slice(0, 7);
+        (byMonth[ym] = byMonth[ym] || {})[iso] = sched[iso];
+      });
+      const cache = {};
+      Object.keys(byMonth).forEach(function(ym) {
+        const regularDays = Object.keys(byMonth[ym]).filter(function(iso) {
+          const c = byMonth[ym][iso] && byMonth[ym][iso].category;
+          return c === 'MORNING' || c === 'NIGHT' || c === 'OFF';
+        }).length;
+        // Months that are mostly blank or leave are too thin to judge
+        if (regularDays >= 14) cache[ym] = detectRegularCyclePattern(byMonth[ym], staff.shiftSeq, staff.teamId);
+      });
+      staff.monthPatternCache = cache;
+      staff.overallPattern = staff.cyclePattern;
+    }
+    const wanted = y + '-' + String(m0 + 1).padStart(2, '0');
+    const months = Object.keys(staff.monthPatternCache).sort();
+    if (!months.length) return staff.overallPattern;
+    // Use this month, otherwise the closest earlier month, otherwise the first one
+    const earlier = months.filter(function(ym) { return ym <= wanted; });
+    return staff.monthPatternCache[earlier.length ? earlier[earlier.length - 1] : months[0]];
+  }
+
+  function applyMonthPatterns(y, m0) {
+    staffRecords.forEach(function(st) { st.cyclePattern = getMonthPattern(st, y, m0); });
+  }
+
   function getStaffMonthScopedView(staffObj, y, m0) {
     const meta = getStaffMetadataForMonth(staffObj, y, m0);
     return Object.assign({}, staffObj, {
@@ -5574,7 +5610,7 @@
       sheetName: meta.sheetName || staffObj.sheetName,
       sectionTitle: meta.sectionTitle || staffObj.sectionTitle,
       rowOrder: typeof meta.rowOrder === 'number' ? meta.rowOrder : staffObj.rowOrder,
-      cyclePattern: meta.cyclePattern || staffObj.cyclePattern
+      cyclePattern: getMonthPattern(staffObj, y, m0)
     });
   }
 
@@ -7355,6 +7391,37 @@
     if (card) card.classList.remove('search-collapsed');
   }
 
+  function updateRosterTypeBadge(found) {
+    const rBadge = document.getElementById('profRosterType');
+    const forceBtn = document.getElementById('btnForceSwapMode');
+    const hintBar = document.getElementById('swapHintBar');
+    const pat = found.cyclePattern;
+
+    if (isSwapEligibleStaff(found)) {
+      rBadge.className = 'p-badge p-badge-roster';
+      rBadge.innerText = pat ? pat.rosterBadgeText : '✅ SWAP ELIGIBLE ROSTER';
+      forceBtn.style.display = 'none';
+      hintBar.className = 'swap-hint-bar';
+      hintBar.innerHTML = '<span>💡 <strong>Fair Mutual Duty Swap Rule (3x3 &amp; 4x4 Only):</strong> <strong>Long Press</strong> (or click <strong>🔄 Swap</strong>) on the duty day you want OFF. Only staff who can cover your duty <strong>AND whose duty you can also repay in the same month</strong> will be shown!</span>';
+    } else {
+      rBadge.className = 'p-badge p-badge-non3x3';
+      rBadge.innerText = pat ? pat.rosterBadgeText : '⚠️ SWAP NOT ALLOWED';
+      if (pat && (pat.rosterType === '3x3_9TO9' || pat.rosterType === '4x2')) {
+        forceBtn.style.display = 'none';
+      } else {
+        forceBtn.style.display = 'inline-block';
+      }
+      hintBar.className = 'swap-hint-bar swap-hint-warn';
+      let reasonMsg = 'This staff member is not on an eligible 3x3 or 4x4 roster.';
+      if (pat && pat.rosterType === '3x3_9TO9') {
+        reasonMsg = 'Duty swap is not allowed for 3x3 (9 TO 9 — 09:00-21:00 / 21:00-09:00) staff.';
+      } else if (pat && pat.rosterType === '4x2') {
+        reasonMsg = 'Duty swap is not allowed for 4x2 roster (4 Duty / 2 OFF) staff.';
+      }
+      hintBar.innerHTML = '<span>⚠️ <strong>Swap Not Available:</strong> ' + reasonMsg + ' Only 3x3 (including 1 Morning + 2x 21:00-09:00) and 4x4 roster staff can swap/repay duties (Max 3 consecutive Nights; 4th Night never allowed).</span>';
+    }
+  }
+
   function selectStaffById(queryId, isAutoInit) {
     const clean = String(queryId || '').trim();
     if (!clean) {
@@ -7388,6 +7455,7 @@
     found = switchToStaffSheet(found);
     const wasPicking = document.body.classList.contains('no-staff');
     activeStaff = found;
+    applyMonthPatterns(currentYear, currentMonth);
     sheetBrowseMode = false;
     staffPickerShown = false;
     document.body.classList.remove('no-staff');
@@ -7415,34 +7483,7 @@
     const roleParts = [monthScopedFound.teamId].filter(Boolean);
     document.getElementById('profRole').innerText = roleParts.length ? roleParts.join(' • ') : 'OPERATIONS';
 
-    const rBadge = document.getElementById('profRosterType');
-    const forceBtn = document.getElementById('btnForceSwapMode');
-    const hintBar = document.getElementById('swapHintBar');
-    const pat = found.cyclePattern;
-
-    if (isSwapEligibleStaff(found)) {
-      rBadge.className = 'p-badge p-badge-roster';
-      rBadge.innerText = pat ? pat.rosterBadgeText : '✅ SWAP ELIGIBLE ROSTER';
-      forceBtn.style.display = 'none';
-      hintBar.className = 'swap-hint-bar';
-      hintBar.innerHTML = '<span>💡 <strong>Fair Mutual Duty Swap Rule (3x3 &amp; 4x4 Only):</strong> <strong>Long Press</strong> (or click <strong>🔄 Swap</strong>) on the duty day you want OFF. Only staff who can cover your duty <strong>AND whose duty you can also repay in the same month</strong> will be shown!</span>';
-    } else {
-      rBadge.className = 'p-badge p-badge-non3x3';
-      rBadge.innerText = pat ? pat.rosterBadgeText : '⚠️ SWAP NOT ALLOWED';
-      if (pat && (pat.rosterType === '3x3_9TO9' || pat.rosterType === '4x2')) {
-        forceBtn.style.display = 'none';
-      } else {
-        forceBtn.style.display = 'inline-block';
-      }
-      hintBar.className = 'swap-hint-bar swap-hint-warn';
-      let reasonMsg = 'This staff member is not on an eligible 3x3 or 4x4 roster.';
-      if (pat && pat.rosterType === '3x3_9TO9') {
-        reasonMsg = 'Duty swap is not allowed for 3x3 (9 TO 9 — 09:00-21:00 / 21:00-09:00) staff.';
-      } else if (pat && pat.rosterType === '4x2') {
-        reasonMsg = 'Duty swap is not allowed for 4x2 roster (4 Duty / 2 OFF) staff.';
-      }
-      hintBar.innerHTML = '<span>⚠️ <strong>Swap Not Available:</strong> ' + reasonMsg + ' Only 3x3 (including 1 Morning + 2x 21:00-09:00) and 4x4 roster staff can swap/repay duties (Max 3 consecutive Nights; 4th Night never allowed).</span>';
-    }
+    updateRosterTypeBadge(found);
 
     renderCalendar();
     updateFloatingCompareBar();
@@ -7458,6 +7499,7 @@
       activeStaff.cyclePattern.swapEligible = true;
       activeStaff.cyclePattern.rosterBadgeText = '✅ 3x3 / 4x4 ROSTER (SWAP ELIGIBLE)';
     }
+    activeStaff.manualPattern = activeStaff.cyclePattern;
     selectStaffById(activeStaff.empId, false);
   });
 
@@ -8252,6 +8294,11 @@
   function renderCalendar() {
     if (!activeStaff) return;
 
+    updateOfflineButton();
+    // Pattern and swap badge always follow the month on screen
+    applyMonthPatterns(currentYear, currentMonth);
+    updateRosterTypeBadge(activeStaff);
+
     document.getElementById('monthYearTitle').innerText = MONTH_NAMES[currentMonth] + ' ' + currentYear;
     const grid = document.getElementById('calendarGrid');
     grid.innerHTML = '';
@@ -8449,6 +8496,8 @@
 
   function refreshProfileHeaderForCalendarMonth() {
     if (!activeStaff) return;
+    applyMonthPatterns(currentYear, currentMonth);
+    updateRosterTypeBadge(activeStaff);
     const scoped = getStaffMonthScopedView(activeStaff, currentYear, currentMonth);
     const profShiftEl = document.getElementById('profShift');
     if (profShiftEl) {
@@ -8622,7 +8671,7 @@
   });
 
   // =========================================================================
-  // OFFLINE ROSTER FILE (own roster only; readable without internet or JavaScript)
+  // OFFLINE ROSTER (saved inside the browser, shown by the app itself)
   // =========================================================================
   const LAST_SAVED_STAFF_KEY = 'cmt_my_staff_id_v21';
 
@@ -8632,128 +8681,64 @@
     });
   }
 
-  // Snapshot of the app's own calendar screen for one month, without the controls that need the live app
-  function snapshotCalendarMonth(index, total, currentIndex) {
-    renderCalendar();
-    const view = document.getElementById('myCalendarViewSection').cloneNode(true);
-    view.removeAttribute('style');
-    view.querySelectorAll('#swapResultsPanel, #swapHintBar, #todayTomorrowBar, #btnForceSwapMode, #btnOfflineRoster, #btnAddToHome, .cell-swap-btn')
-      .forEach(function(el) { el.remove(); });
-    let day = 0;
-    view.querySelectorAll('.cal-cell').forEach(function(cell) {
-      cell.classList.remove('today-cell', 'swappable-cell', 'swap-selected-cell');
-      if (!cell.classList.contains('empty')) cell.setAttribute('data-d', toIsoDate(currentYear, currentMonth, ++day));
-    });
-    // Month buttons become labels, so they work inside the file without any app code
-    const toLabel = function(id, target) {
-      const btn = view.querySelector('#' + id);
-      const label = document.createElement('label');
-      label.className = btn.className;
-      label.textContent = btn.textContent;
-      if (target >= 0 && target < total) label.htmlFor = 'om' + target;
-      else label.style.opacity = '0.35';
-      btn.replaceWith(label);
-    };
-    toLabel('btnPrevMonth', index - 1);
-    toLabel('btnNextMonth', index + 1);
-    toLabel('btnRosterMonth', currentIndex);
-    const bar = document.createElement('div');
-    bar.className = 'tt-bar';
-    const main = view.querySelector('.profile-main');
-    main.parentNode.insertBefore(bar, main.nextSibling);
-    return '<div class="om om' + index + '">' + view.innerHTML + '</div>';
+  // "My roster": the staff member saved with the button. It opens first, with or without internet.
+  const MY_ROSTER_KEY = 'cmt_pinned_staff_id_v1';
+
+  function getMyRosterId() {
+    try { return localStorage.getItem(MY_ROSTER_KEY) || ''; } catch (e) { return ''; }
   }
 
-  function buildOfflineRosterHtml(staff) {
-    const schedule = staff.scheduleByIsoDate || {};
-    const dated = Object.keys(schedule).sort().filter(function(iso) { return schedule[iso] && schedule[iso].category !== 'EMPTY'; });
-    const keys = Array.from(new Set(dated.map(function(iso) { return iso.slice(0, 7); })));
-    if (!keys.length) return '';
-
-    const ym = getDubaiCurrentYearMonth();
-    const nowKey = ym.year + '-' + String(ym.month0 + 1).padStart(2, '0');
-    const currentIndex = keys.indexOf(nowKey) >= 0 ? keys.indexOf(nowKey) : keys.length - 1;
-
-    const before = [currentYear, currentMonth];
-    const days = {};
-    let panels = '';
-    try {
-      keys.forEach(function(key, i) {
-        currentYear = parseInt(key.slice(0, 4), 10);
-        currentMonth = parseInt(key.slice(5), 10) - 1;
-        panels += snapshotCalendarMonth(i, keys.length, currentIndex);
-      });
-      dated.forEach(function(iso) {
-        [iso, addDaysIso(iso, 1)].forEach(function(d) { days[d] = describeDutyForBar(d); });
-      });
-    } finally {
-      currentYear = before[0];
-      currentMonth = before[1];
-      renderCalendar();
-    }
-
-    let liveUrl = '';
-    if (window.location.protocol.startsWith('http')) {
-      liveUrl = window.location.href.split('#')[0].split('?')[0] + '?open=' + encodeURIComponent(staff.empId);
-    }
-    const synced = (getArchiveMeta() || {}).lastSyncedAt || Date.now();
-    const updatedTxt = new Date(synced).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-
-    // Same header as the app; the status pill shows how fresh this roster is
-    const header = document.getElementById('liveSyncBadge').closest('.upload-controls').parentElement.cloneNode(true);
-    header.querySelector('.upload-controls').innerHTML =
-      '<a class="live-sync-pill live"' + (liveUrl ? ' id="live" href="' + escapeHtml(liveUrl) + '"' : '') + '>' +
-      '<span class="live-dot"></span><span>Updated ' + escapeHtml(updatedTxt) + '</span></a>';
-
-    const appCss = Array.from(document.querySelectorAll('style')).map(function(el) { return el.textContent; }).join('\n')
-      .replace(/\.month-nav button/g, '.month-nav :is(button, label)');
-    const fileCss = '.om,.om-pick{display:none}.month-nav label{cursor:pointer;user-select:none}a.live-sync-pill{text-decoration:none}' +
-      keys.map(function(k, i) { return '#om' + i + ':checked~.container .om' + i + '{display:block}'; }).join('');
-    const radios = keys.map(function(k, i) {
-      return '<input type="radio" class="om-pick" name="om" id="om' + i + '"' + (i === currentIndex ? ' checked' : '') + '>';
-    }).join('');
-
-    // Marks today and fills Today / Tomorrow; with internet it moves on to the live app (latest roster)
-    const script = '<script>(function(){' +
-      'var D=' + JSON.stringify(days).replace(/</g, '\\u003c') + ',K=' + JSON.stringify(keys) + ';' +
-      'var f=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dubai"});var now=Date.now(),t=f.format(now),n=f.format(now+86400000);' +
-      'var i=K.indexOf(t.slice(0,7));if(i>=0)document.getElementById("om"+i).checked=true;' +
-      'var c=document.querySelector(\'[data-d="\'+t+\'"]\');if(c)c.classList.add("today-cell");' +
-      'document.querySelectorAll(".tt-bar").forEach(function(bar){[["Today",t],["Tomorrow",n]].forEach(function(p){var d=D[p[1]];if(!d)return;' +
-      'var box=document.createElement("div");box.className="tt-box "+d.cls;' +
-      'var day=new Date(p[1]+"T00:00:00Z").toLocaleDateString("en-GB",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short"});' +
-      '[["tt-label",p[0]+" \\u2022 "+day],["tt-value",d.name],["tt-time",d.time]].forEach(function(x){if(!x[1])return;' +
-      'var s=document.createElement("span");s.className=x[0];s.textContent=x[1];box.appendChild(s);});bar.appendChild(box);});});' +
-      fitStaffNames.toString() + ';fitStaffNames();window.addEventListener("resize",fitStaffNames);document.addEventListener("change",fitStaffNames);' +
-      'var a=document.getElementById("live");if(!a||!window.fetch)return;' +
-      'function go(){if(!navigator.onLine)return;fetch(new URL("manifest.json?t="+Date.now(),a.href).href,{mode:"no-cors",cache:"no-store"})' +
-      '.then(function(){location.replace(a.href);}).catch(function(){});}' +
-      'go();window.addEventListener("online",go);})();<\/script>';
-
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Roster ' + escapeHtml(staff.empId) + '</title>' +
-      '<style>' + appCss + fileCss + '</style></head><body>' + radios + header.outerHTML +
-      '<div class="container">' + panels + '</div>' + script + '</body></html>';
+  function updateOfflineButton() {
+    const btn = document.getElementById('btnOfflineRoster');
+    if (!btn || !activeStaff) return;
+    btn.textContent = getMyRosterId() === String(activeStaff.empId)
+      ? '✅ Saved Offline (My Roster)'
+      : '📥 Save My Roster Offline';
   }
 
-  function downloadOfflineRoster() {
+  // Makes sure the page and the Excel reader are in the browser cache
+  async function cacheAppForOffline() {
+    if (!('serviceWorker' in navigator) || !window.caches) return false;
+    const timeout = new Promise(function(resolve) { setTimeout(function() { resolve(null); }, 8000); });
+    if (!(await Promise.race([navigator.serviceWorker.ready, timeout]))) return false;
+    const name = (await caches.keys()).filter(function(k) { return k.indexOf('cmt-roster-pwa') === 0; }).sort().pop();
+    if (!name) return false;
+    const cache = await caches.open(name);
+    const needed = ['./index.html', 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
+    for (const url of needed) {
+      if (!(await caches.match(url))) await cache.add(url);
+    }
+    return true;
+  }
+
+  async function saveMyRosterOffline() {
     if (!activeStaff) { alert('Please search and select your Staff ID first.'); return; }
-    const html = buildOfflineRosterHtml(activeStaff);
-    if (!html) { alert('No roster days found for this staff member.'); return; }
-    if (!confirm('Download the roster of ' + activeStaff.name + ' (' + activeStaff.empId + ') to this device, so you can view it without internet?')) return;
-    try { localStorage.setItem(LAST_SAVED_STAFF_KEY, String(activeStaff.empId)); } catch (e) {}
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'My_Roster_' + String(activeStaff.empId).replace(/[^A-Za-z0-9]/g, '') + '.html';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
-    alert('✅ Saved in your Downloads folder: ' + a.download + '\n\nWithout internet it shows this saved roster. With internet it opens the latest one.');
+    const staff = activeStaff;
+    let ready = false;
+    try {
+      const hasData = (await getAllArchivedFilesFromBrowser()).length > 0 || Boolean(loadCompactParsedRosterFromLocalStorage());
+      ready = hasData && (await cacheAppForOffline());
+    } catch (e) {
+      console.warn('Offline save failed:', e);
+    }
+    if (!ready) {
+      alert('⚠️ Could not save for offline use yet.\n\nConnect to the internet, tap Sync Live, wait for it to finish and try again. Private / Incognito mode cannot save.');
+      return;
+    }
+    try {
+      localStorage.setItem(MY_ROSTER_KEY, String(staff.empId));
+      localStorage.setItem(LAST_SAVED_STAFF_KEY, String(staff.empId));
+      // Ask the browser not to clear the saved roster
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function() {});
+    } catch (e) {
+      alert('⚠️ This browser does not allow saving. Try Chrome or Safari (not Private mode).');
+      return;
+    }
+    updateOfflineButton();
+    alert('✅ Roster of ' + staff.name + ' (' + staff.empId + ') is saved.\n\nOpen this same page or app icon without internet to see it. When you are online, the latest roster downloads automatically.');
   }
 
-  document.getElementById('btnOfflineRoster').addEventListener('click', downloadOfflineRoster);
+  document.getElementById('btnOfflineRoster').addEventListener('click', saveMyRosterOffline);
 
   function updateDynamicPwaManifestForStaff(staffObj) {
     // Icons and manifest are real files; only the iPhone icon title is set per staff member
@@ -8772,7 +8757,7 @@
       // ?staff=ID is honoured only by an installed Home Screen app, so a shared address does not open someone else's roster
       const isApp = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
       if (isApp && urlParams.get('staff')) return urlParams.get('staff').trim();
-      const savedId = localStorage.getItem(LAST_SAVED_STAFF_KEY);
+      const savedId = getMyRosterId() || localStorage.getItem(LAST_SAVED_STAFF_KEY);
       if (savedId) return savedId.trim();
     } catch (e) {}
     return null;
